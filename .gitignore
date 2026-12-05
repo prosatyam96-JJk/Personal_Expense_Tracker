@@ -1,14 +1,25 @@
 
-# Ignore Python cache files
+# Python cache files
 __pycache__/
 *.py[cod]
 
-# Ignore virtual environments
+# Virtual environments
 .venv/
 venv/
 
-# Ignore VS Code settings
+# VS Code settings
 .vscode/
 
-# Ignore Windows system files
+# Environment variables and secrets
+.env
+.env.*
+
+# Windows system files
 Thumbs.db
+Desktop.ini
+
+# Test and coverage cache
+.pytest_cache/
+.coverage
+htmlcov/
+
