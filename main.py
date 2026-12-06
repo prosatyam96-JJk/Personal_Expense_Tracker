@@ -45,8 +45,8 @@ sidebar_heading.pack(pady=30)
 
 #Show Dashboard command 
 
-def show_dashboard_message():
-    print("Dashboard Button clicked!")
+# def show_dashboard_message():
+    # print("Dashboard Button clicked!")
 
 #Hiding Pages
 
@@ -150,14 +150,14 @@ heading.pack(pady=30)
 main_frame = ctk.CTkFrame(
     dashboard_page,
     width=800,
-    height=400,
+    height=100,
 )
 
 # Display the frame inside the application window.
 # padx adds horizontal spacing.
 # pady adds vertical spacing.
 
-main_frame.pack(padx=20, pady=20)
+main_frame.pack(fill="both", expand=True, padx=20, pady=5)
 
 
 # ==========================================
@@ -175,9 +175,72 @@ frame_heading = ctk.CTkLabel(
 
 # Display the label inside main_frame.
 
-frame_heading.pack(pady=20)
+frame_heading.pack(pady=10)
 
+# Income summary card
 
+Income_card = ctk.CTkFrame(
+    main_frame,
+    width=220,
+    height=120
+)
+
+Income_card.pack(side="left", anchor="nw", padx=15, pady=10)
+
+# Income card title
+
+income_title = ctk.CTkLabel(
+    Income_card,
+    text="Total Income",
+    font=("Arial", 18, "bold")
+)
+
+income_title.pack(pady=15)
+
+# Expense summary card
+
+expense_card = ctk.CTkFrame(
+    main_frame,
+    width=220,
+    height=120
+)
+
+expense_card.pack(side="left", anchor="nw", padx=190, pady=10)
+
+# Expense card title
+
+expense_card_title = ctk.CTkLabel(
+    expense_card,
+    text="Total Expense",
+    font=("Arial", 18, "bold")
+)
+
+expense_card_title.pack(pady=15)
+
+# Balance summary card
+
+balance_card= ctk.CTkFrame(
+    main_frame,
+    width=220,
+    height=120
+)
+
+balance_card.pack(
+    side="left",
+    anchor="nw",
+    pady=10,
+    padx=15
+)
+
+# Balance card title
+
+balance_card_title = ctk.CTkLabel(
+    balance_card,
+    text="Avl. Balance",
+    font=("Arial", 18, "bold")
+)
+
+balance_card_title.pack(pady=15)
 
 # ==========================================
 # START APPLICATION
