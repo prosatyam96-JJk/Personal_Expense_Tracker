@@ -6,6 +6,13 @@
 # Import CustomTkinter library
 
 import customtkinter as ctk
+from CTkMessagebox import CTkMessagebox
+
+#Expense List
+
+Expense = []
+
+
 
 #Configuring Application appearence
 
@@ -123,7 +130,102 @@ content.pack(side="right", fill="both", expand=True)
 #three pages inside the content frame for page navigation
 
 dashboard_page = ctk.CTkFrame(content)
+
+#Expense Page
 add_expense_page = ctk.CTkFrame(content)
+
+#Expense Page Heading
+expense_page_heading = ctk.CTkLabel(
+    add_expense_page,
+    text="Add new Expense",
+    font=("Arial", 28, "bold")
+)
+
+expense_page_heading.pack(pady=30)
+
+#Amount label
+
+amount_label= ctk.CTkLabel(
+    add_expense_page,
+    text="Amount (₹)",
+    font=("Arial", 16, "bold")
+)
+
+amount_label.pack(pady=10)
+
+#Amount entry
+
+amount_entry=ctk.CTkEntry(
+    add_expense_page,
+    placeholder_text="Enter Expense Amount",
+    width=300
+)
+
+amount_entry.pack(pady=10)
+
+
+# Function to add an expense
+# Read amount entered by the user
+
+def add_expense():
+
+    raw_amount = amount_entry.get().strip()
+
+    if not raw_amount:
+        CTkMessagebox(
+            title="Warning",
+            message="Please enter an expense amount.",
+            icon="warning"
+
+        )
+        return
+    try:
+        amount = float(amount_entry.get())
+
+        if amount <= 0:
+            CTkMessagebox(
+                title="Invalid Amount",
+                message="Amount must be greater than zero!",
+                icon="warning"
+            )
+            
+            return
+        Expense.append(amount)
+        print("All expenses:", Expense)
+        total_expense = sum(Expense)
+        expense_amount.configure(text=f"₹{total_expense:,.2f}")
+        print("Total Expense:", total_expense)
+
+        CTkMessagebox(
+            title="Success",
+            message=f"Expense amount ₹{amount} accepted!",
+            icon="check"
+        )
+        amount_entry.delete(0, "end")
+    
+        
+
+    except ValueError:
+        CTkMessagebox(
+            title="Invalid Input",
+            message="Please enter a valid numeric amount!",
+            icon="cancel"
+
+        )
+        
+# Add Expense button
+add_Expense_btn = ctk.CTkButton(
+    add_expense_page,
+    text="Add Expense",
+    width=200,
+    command=add_expense
+)
+
+add_Expense_btn.pack(pady=20)
+
+
+
+
 history_page = ctk.CTkFrame(content)
 
 dashboard_page.pack(fill="both", expand=True)
@@ -197,6 +299,17 @@ income_title = ctk.CTkLabel(
 
 income_title.pack(pady=15)
 
+#Income Amount
+
+income_amount = ctk.CTkLabel(
+    Income_card,
+    text="₹0",
+    font=("Arial", 24, "bold"),
+    text_color="#2ECC71"
+)
+
+income_amount.pack(pady=10)
+
 # Expense summary card
 
 expense_card = ctk.CTkFrame(
@@ -216,6 +329,17 @@ expense_card_title = ctk.CTkLabel(
 )
 
 expense_card_title.pack(pady=15)
+
+# Expense amount
+
+expense_amount= ctk.CTkLabel(
+    expense_card,
+    text="₹0",
+    font=("Arial", 24, "bold"),
+    text_color="#E74C3C"
+)
+
+expense_amount.pack(pady=10)
 
 # Balance summary card
 
@@ -241,6 +365,28 @@ balance_card_title = ctk.CTkLabel(
 )
 
 balance_card_title.pack(pady=15)
+
+#balance amount
+
+balance_amount= ctk.CTkLabel(
+    balance_card,
+    text="₹0",
+    font=("Arial", 24, "bold"),
+    text_color="#3498DB"
+)
+
+balance_amount.pack(pady=10)
+
+#Financial Calculation
+
+total_income=12000
+total_expense= 4500
+
+balance= total_income - total_expense
+
+income_amount.configure(text=f"₹{total_income}")
+expense_amount.configure(text=f"₹{total_expense}")
+balance_amount.configure(text=f"₹{balance}")
 
 # ==========================================
 # START APPLICATION
