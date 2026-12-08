@@ -12,6 +12,8 @@ from CTkMessagebox import CTkMessagebox
 
 Expense = []
 
+income = []
+
 
 
 #Configuring Application appearence
@@ -61,7 +63,7 @@ def hide_all_pages():
     dashboard_page.pack_forget()
     add_expense_page.pack_forget()                  #pack.forget() hides the pages
     history_page.pack_forget()                      #pack() display that page again
-
+    add_income_page.pack_forget()
 #Dashboard function
 def show_dashboard():
     hide_all_pages()
@@ -75,13 +77,19 @@ def show_transaction_history():
     hide_all_pages()
     history_page.pack(fill="both", expand=True)
 
+def show_income():
+    hide_all_pages()
+    add_income_page.pack(fill="both", expand=True)
+
 
 # Dashboard navigation button
 
 dashboard_btn = ctk.CTkButton(
     sidebar,
     text="Dashboard",
-    command=show_dashboard
+    command=show_dashboard,
+    fg_color="#2563EB",
+    hover_color="#1D4ED8",
 )
 
 dashboard_btn.pack(pady=10, padx=15)
@@ -97,10 +105,24 @@ dashboard_btn.pack(pady=10, padx=15)
 add_expense_btn = ctk.CTkButton(
     sidebar,
     text="Add Expense",
-    command=show_add_expense
+    command=show_add_expense,
+    fg_color="#2563EB",
+    hover_color="#1D4ED8",
 )
 
 add_expense_btn.pack(pady=10, padx=15)
+
+#Income Button
+
+add_income_btn = ctk.CTkButton(
+    sidebar,
+    text="Add Income",
+    command=show_income,
+    fg_color="#2563EB",
+    hover_color="#1D4ED8",
+)
+
+add_income_btn.pack(pady=10, padx=15)
 
 #Transaction History command
 
@@ -112,7 +134,9 @@ add_expense_btn.pack(pady=10, padx=15)
 transaction_history = ctk.CTkButton(
     sidebar,
     text="Transaction History",
-    command=show_transaction_history
+    command=show_transaction_history,
+    fg_color="#2563EB",
+    hover_color="#1D4ED8",
 )
 
 transaction_history.pack(pady=10, padx=15)
@@ -194,6 +218,11 @@ def add_expense():
         print("All expenses:", Expense)
         total_expense = sum(Expense)
         expense_amount.configure(text=f"₹{total_expense:,.2f}")
+
+        balance = total_income - total_expense
+        balance_amount.configure(text=f"{balance:,.2f}")
+
+
         print("Total Expense:", total_expense)
 
         CTkMessagebox(
@@ -212,7 +241,89 @@ def add_expense():
             icon="cancel"
 
         )
+
+def add_income():
+    raw_amount = income_amount_entry.get().strip()
+
+    if not raw_amount:
+        CTkMessagebox(
+            title="Warning",
+            message="Please Enter Income Amount.",
+            icon="warning"
+        )
+        return
+    try:
+        amount = float(income_amount_entry.get())
+
+        if amount <= 0:
+            CTkMessagebox(
+                title="Invalid Amount",
+                message="Amount must be greater than Zero!",
+                icon="Warning"
+            )
+            return
+        income.append(amount)
+        total_income = sum(income)
+        income_amount.configure(text=f"₹{total_income:,.2f}")
+
+        CTkMessagebox(
+            title="Success",
+            message=f"Income amount ₹{amount} added successfully!",
+            icon="check"
+        )
+
+        income_amount_entry.delete(0, "end")
+
+    except ValueError:
+        CTkMessagebox(
+            title="Invalid Input",
+            message="Please enter a valid numeric amount!",
+            icon="cancel"
+        )
         
+
+#Income page heading
+add_income_page = ctk.CTkFrame(content)
+
+income_page_heading = ctk.CTkLabel(
+    add_income_page,
+    text="Add New Income",
+    font=("Arial", 28, "bold")
+
+)
+income_page_heading.pack(pady=30)
+
+#Income Amount Label
+
+income_amount_label = ctk.CTkLabel(
+    add_income_page,
+    text="Amount (₹)",
+    font=("Arial", 16, "bold")
+)
+
+income_amount_label.pack(pady=10)
+
+#Income Amount Entry
+
+income_amount_entry = ctk.CTkEntry(
+    add_income_page,
+    placeholder_text="Enter Income Amount",
+    width=300
+)
+
+income_amount_entry.pack(pady=10)
+
+#Income Amount Button
+
+Income_btn = ctk.CTkButton(
+    add_income_page,
+    text="Add Income",
+    width=200,
+    command=add_income
+)
+
+Income_btn.pack(pady=20)
+
 # Add Expense button
 add_Expense_btn = ctk.CTkButton(
     add_expense_page,
@@ -222,8 +333,6 @@ add_Expense_btn = ctk.CTkButton(
 )
 
 add_Expense_btn.pack(pady=20)
-
-
 
 
 history_page = ctk.CTkFrame(content)
@@ -284,7 +393,9 @@ frame_heading.pack(pady=10)
 Income_card = ctk.CTkFrame(
     main_frame,
     width=220,
-    height=120
+    height=120,
+    fg_color="#1E293B",
+    
 )
 
 Income_card.pack(side="left", anchor="nw", padx=15, pady=10)
@@ -379,8 +490,8 @@ balance_amount.pack(pady=10)
 
 #Financial Calculation
 
-total_income=12000
-total_expense= 4500
+total_income = sum(income)
+total_expense = sum(Expense)
 
 balance= total_income - total_expense
 
