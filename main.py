@@ -7,6 +7,8 @@
 
 import customtkinter as ctk
 from CTkMessagebox import CTkMessagebox
+from datetime import datetime
+from tkinter import ttk
 
 #Expense List
 
@@ -14,7 +16,7 @@ Expense = []
 
 income = []
 
-
+transaction = []
 
 #Configuring Application appearence
 
@@ -75,6 +77,23 @@ def show_add_expense():
 
 def show_transaction_history():
     hide_all_pages()
+
+    # Remove previously displayed rows
+    for row in history_table.get_children():
+        history_table.delete(row)
+
+    # Display all transactions
+    for item in transaction:
+        history_table.insert(
+            "",
+            "end",
+            values=(
+                item["date"],
+                item["type"],
+                item["amount"]
+            )
+        )
+
     history_page.pack(fill="both", expand=True)
 
 def show_income():
@@ -188,60 +207,10 @@ amount_entry=ctk.CTkEntry(
 amount_entry.pack(pady=10)
 
 
-# Function to add an expense
-# Read amount entered by the user
-
-def add_expense():
-
-    raw_amount = amount_entry.get().strip()
-
-    if not raw_amount:
-        CTkMessagebox(
-            title="Warning",
-            message="Please enter an expense amount.",
-            icon="warning"
-
-        )
-        return
-    try:
-        amount = float(amount_entry.get())
-
-        if amount <= 0:
-            CTkMessagebox(
-                title="Invalid Amount",
-                message="Amount must be greater than zero!",
-                icon="warning"
-            )
-            
-            return
-        Expense.append(amount)
-        print("All expenses:", Expense)
-        total_expense = sum(Expense)
-        expense_amount.configure(text=f"₹{total_expense:,.2f}")
-
-        balance = total_income - total_expense
-        balance_amount.configure(text=f"{balance:,.2f}")
 
 
-        print("Total Expense:", total_expense)
 
-        CTkMessagebox(
-            title="Success",
-            message=f"Expense amount ₹{amount} accepted!",
-            icon="check"
-        )
-        amount_entry.delete(0, "end")
-    
-        
-
-    except ValueError:
-        CTkMessagebox(
-            title="Invalid Input",
-            message="Please enter a valid numeric amount!",
-            icon="cancel"
-
-        )
-
+#Add income function
 def add_income():
     raw_amount = income_amount_entry.get().strip()
 
@@ -263,6 +232,13 @@ def add_income():
             )
             return
         income.append(amount)
+
+        transaction.append({
+            "type": "Income",
+            "amount": amount,
+            "date": datetime.now().strftime("%d-%m-%Y %H:%M:%S")
+        })
+        
         total_income = sum(income)
         income_amount.configure(text=f"₹{total_income:,.2f}")
 
@@ -324,6 +300,74 @@ Income_btn = ctk.CTkButton(
 
 Income_btn.pack(pady=20)
 
+
+
+
+
+# Function to add an expense
+# Read amount entered by the user
+
+def add_expense():
+
+    raw_amount = amount_entry.get().strip()
+
+    if not raw_amount:
+        CTkMessagebox(
+            title="Warning",
+            message="Please enter an expense amount.",
+            icon="warning"
+
+        )
+        return
+    try:
+        amount = float(amount_entry.get())
+
+        if amount <= 0:
+            CTkMessagebox(
+                title="Invalid Amount",
+                message="Amount must be greater than zero!",
+                icon="warning"
+            )
+            
+            return
+        Expense.append(amount)
+
+        transaction.append({
+            "type": "Expense",
+            "amount": amount,
+            "date": datetime.now().strftime("%d-%m-%Y %H:%M:%S")
+        })
+        
+        print("All expenses:", Expense)
+        total_expense = sum(Expense)
+        total_income = sum(income)
+        balance = total_income - total_expense
+
+        expense_amount.configure(text=f"₹{total_expense:,.2f}")
+
+        balance_amount.configure(text=f"₹{balance:,.2f}")
+
+
+        print("Total Expense:", total_expense)
+
+        CTkMessagebox(
+            title="Success",
+            message=f"Expense amount ₹{amount} accepted!",
+            icon="check"
+        )
+        amount_entry.delete(0, "end")
+    
+        
+
+    except ValueError:
+        CTkMessagebox(
+            title="Invalid Input",
+            message="Please enter a valid numeric amount!",
+            icon="cancel"
+
+        )
+
+
 # Add Expense button
 add_Expense_btn = ctk.CTkButton(
     add_expense_page,
@@ -335,7 +379,13 @@ add_Expense_btn = ctk.CTkButton(
 add_Expense_btn.pack(pady=20)
 
 
-history_page = ctk.CTkFrame(content)
+
+
+
+
+
+
+
 
 dashboard_page.pack(fill="both", expand=True)
 
@@ -500,6 +550,45 @@ expense_amount.configure(text=f"₹{total_expense}")
 balance_amount.configure(text=f"₹{balance}")
 
 # ==========================================
+#History page and Heading
+history_page = ctk.CTkFrame(content)
+
+history_page_heading = ctk.CTkLabel(
+    history_page,
+    text="Transaction History",
+    font=("Arial", 28, "bold")
+)
+history_page_heading.pack(pady=30)
+
+# History page table
+
+history_table = ttk.Treeview(
+    history_page,
+    columns=("date", "type", "amount"),
+    show="headings"
+)
+
+#Column Heading
+history_table.heading("date", text="Date & Time")
+history_table.heading("type", text="Transaction Type")
+history_table.heading("amount", text="Amount (₹)")
+
+#Configure column width
+
+history_table.column("date", width=180, anchor="center")
+history_table.column("type", width=180, anchor="center")
+history_table.column("amount", width=150, anchor="center")
+
+#Table Display
+
+history_table.pack(
+    fill="both",
+    expand=True,
+    padx=20,
+    pady=10
+)
+
+
 # START APPLICATION
 # ==========================================
 
