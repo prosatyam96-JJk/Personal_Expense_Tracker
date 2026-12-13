@@ -54,10 +54,25 @@ sidebar_heading = ctk.CTkLabel(
 sidebar_heading.pack(pady=30)
 
 
-#Show Dashboard command 
 
-# def show_dashboard_message():
-    # print("Dashboard Button clicked!")
+#Currency Formating
+
+def format_currency(amount):
+    amount = f"{amount:.2f}"
+
+    integer_part, decimal_part = amount.split(".")
+
+    if len(integer_part) > 3:
+        last_three = integer_part[-3:]
+        remaining = integer_part[:-3]
+
+        remaining = ",".join(
+            [remaining[max(i-2, 0):i] for i in range(len(remaining), 0, -2)][::-1]
+        )
+
+        integer_part = remaining + "," + last_three
+
+    return f"₹{integer_part}.{decimal_part}"
 
 #Hiding Pages
 
@@ -75,6 +90,14 @@ def show_add_expense():
     hide_all_pages()
     add_expense_page.pack(fill="both", expand=True)
 
+
+def show_income():
+    hide_all_pages()
+    add_income_page.pack(fill="both", expand=True)
+
+
+
+
 def show_transaction_history():
     hide_all_pages()
 
@@ -90,18 +113,17 @@ def show_transaction_history():
             values=(
                 item["date"],
                 item["type"],
-                item["amount"]
+                format_currency(item['amount'])
             )
         )
 
     history_page.pack(fill="both", expand=True)
 
-def show_income():
-    hide_all_pages()
-    add_income_page.pack(fill="both", expand=True)
+
+#Sidebar Buttons
 
 
-# Dashboard navigation button
+# Dashboard navigation button(sidebar)
 
 dashboard_btn = ctk.CTkButton(
     sidebar,
@@ -112,11 +134,6 @@ dashboard_btn = ctk.CTkButton(
 )
 
 dashboard_btn.pack(pady=10, padx=15)
-
-#Add expense Command 
-
-#def add_expense():
-   # print("Expense added")
 
 
 #sidebar Expense button
@@ -143,10 +160,6 @@ add_income_btn = ctk.CTkButton(
 
 add_income_btn.pack(pady=10, padx=15)
 
-#Transaction History command
-
-# def show_history():
-#     print("Transaction History")
 
 #Transaction History Button
 
@@ -159,6 +172,9 @@ transaction_history = ctk.CTkButton(
 )
 
 transaction_history.pack(pady=10, padx=15)
+
+
+
 
 #Content Section
 
@@ -173,6 +189,7 @@ content.pack(side="right", fill="both", expand=True)
 #three pages inside the content frame for page navigation
 
 dashboard_page = ctk.CTkFrame(content)
+dashboard_page.pack(fill="both", expand=True)
 
 #Expense Page
 add_expense_page = ctk.CTkFrame(content)
@@ -387,7 +404,6 @@ add_Expense_btn.pack(pady=20)
 
 
 
-dashboard_page.pack(fill="both", expand=True)
 
 #Window Application Heading
 
@@ -545,9 +561,9 @@ total_expense = sum(Expense)
 
 balance= total_income - total_expense
 
-income_amount.configure(text=f"₹{total_income}")
-expense_amount.configure(text=f"₹{total_expense}")
-balance_amount.configure(text=f"₹{balance}")
+income_amount.configure(text=format_currency(total_income))
+expense_amount.configure(text=format_currency(total_expense))
+balance_amount.configure(text=format_currency(balance))
 
 # ==========================================
 #History page and Heading
